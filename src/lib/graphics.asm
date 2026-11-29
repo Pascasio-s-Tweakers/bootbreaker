@@ -16,7 +16,28 @@
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 gfx_init:
-    ; TODO(Eusef)
+    ; Set mode 13h; the BIOS clears the framebuffer to colour 0.
+    ; Some BIOSes clobber extra registers in INT 10h, so save them all.
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push ds
+    push es
+    mov ax, VIDEO_MODE_GFX
+    int 10h
+    pop es
+    pop ds
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -26,7 +47,27 @@ gfx_init:
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 gfx_text_mode:
-    ; TODO(Eusef)
+    ; Set mode 03h, saving every register around the BIOS call.
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push ds
+    push es
+    mov ax, VIDEO_MODE_TEXT
+    int 10h
+    pop es
+    pop ds
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -37,7 +78,21 @@ gfx_text_mode:
 ; Notes:    rep stosw over 32000 words is the fast way.
 ; -----------------------------------------------------------------------------
 gfx_clear:
-    ; TODO(Eusef)
+    ; Duplicate the colour into AH and store 32000 words (64000 pixels).
+    push ax
+    push cx
+    push di
+    push es
+    mov ah, al
+    mov cx, VGA_SEGMENT
+    mov es, cx
+    xor di, di
+    mov cx, (SCREEN_W * SCREEN_H) / 2
+    rep stosw
+    pop es
+    pop di
+    pop cx
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -49,7 +104,22 @@ gfx_clear:
 ;           y*320 = (y << 8) + (y << 6) avoids a slow MUL.
 ; -----------------------------------------------------------------------------
 gfx_put_pixel:
-    ; TODO(Eusef)
+    ; Offset = (y << 8) + (y << 6) + x, written through ES = VGA_SEGMENT.
+    push bx
+    push di
+    push es
+    mov bx, VGA_SEGMENT
+    mov es, bx
+    mov di, dx
+    shl di, 8
+    mov bx, dx
+    shl bx, 6
+    add di, bx
+    add di, cx
+    mov [es:di], al
+    pop es
+    pop di
+    pop bx
     ret
 
 ; -----------------------------------------------------------------------------
@@ -58,9 +128,47 @@ gfx_put_pixel:
 ; Out:      none
 ; Clobbers: none
 ; Notes:    One rep stosb per row is much faster than gfx_put_pixel per pixel.
+;           A zero width or height draws nothing. No bounds check.
 ; -----------------------------------------------------------------------------
 gfx_fill_rect:
-    ; TODO(Eusef)
+    ; Fill DI rows of SI bytes, starting at offset y*320 + x.
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push es
+    test si, si
+    jz .done
+    test di, di
+    jz .done
+
+    mov bp, di                  ; BP = rows left
+    mov bx, dx
+    shl bx, 6
+    mov di, dx
+    shl di, 8
+    add bx, di
+    add bx, cx                  ; BX = offset of the top-left pixel
+    mov dx, si                  ; DX = width
+    mov cx, VGA_SEGMENT
+    mov es, cx
+.row:
+    mov di, bx
+    mov cx, dx
+    rep stosb
+    add bx, SCREEN_W
+    dec bp
+    jnz .row
+.done:
+    pop es
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
     ret
 
 ; -----------------------------------------------------------------------------
@@ -72,5 +180,18 @@ gfx_fill_rect:
 ;           Drawing right after this reduces flicker.
 ; -----------------------------------------------------------------------------
 gfx_wait_vsync:
-    ; TODO(Eusef)
+    ; Skip any retrace already in progress, then wait for the next one.
+    push ax
+    push dx
+    mov dx, VGA_STATUS_PORT
+.in_retrace:
+    in al, dx
+    test al, 08h
+    jnz .in_retrace
+.wait_retrace:
+    in al, dx
+    test al, 08h
+    jz .wait_retrace
+    pop dx
+    pop ax
     ret
