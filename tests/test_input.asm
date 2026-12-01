@@ -54,7 +54,7 @@ test_entry:
     ; Show that polling continues while the keyboard buffer is empty.
     mov al, '.'
     call print_char
-    hlt
+    call tmr_wait_tick
     jmp .poll
 .key:
     call print_newline
