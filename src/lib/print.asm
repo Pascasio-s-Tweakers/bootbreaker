@@ -92,18 +92,11 @@ print_u16:
     push bx
     push cx
     push dx
-    push si
     push di
 
     mov di, bx
     mov bx, 10
     xor cx, cx
-    test ax, ax
-    jnz .convert
-    mov al, '0'
-    mov bx, di
-    call print_char
-    jmp .done
 .convert:
     xor dx, dx
     div bx
@@ -120,7 +113,6 @@ print_u16:
     loop .emit
 .done:
     pop di
-    pop si
     pop dx
     pop cx
     pop bx

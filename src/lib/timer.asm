@@ -29,7 +29,7 @@ tmr_get_ticks:
 ; In:       none
 ; Out:      none
 ; Clobbers: none
-; Notes:    Use hlt inside the wait loop so the emulator does not spin a core.
+; Notes:    Uses hlt; hangs if interrupts are disabled (IF = 0).
 ; -----------------------------------------------------------------------------
 tmr_wait_tick:
     ; Halt until the BIOS tick counter changes, then return.
