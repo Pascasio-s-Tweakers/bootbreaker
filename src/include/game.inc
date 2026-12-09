@@ -10,6 +10,9 @@
 
 %include "include/video.inc"
 
+; --- Text (BIOS 8x8 font; mode 13h has 40 x 25 text cells) ------------------
+TEXT_COLS           equ 40
+
 ; --- HUD (score and lives, drawn with BIOS text in row 0) --------------------
 HUD_HEIGHT          equ 10              ; playfield starts below this line
 HUD_COLOR           equ COLOR_WHITE
@@ -47,6 +50,7 @@ START_LIVES         equ 3
 POINTS_PER_BRICK    equ 10
 BG_COLOR            equ COLOR_BLACK
 LIFE_PAUSE_TICKS    equ 18              ; ~1 s pause after losing a life
+END_PAUSE_TICKS     equ 9               ; ~0.5 s before the end screen takes keys
 
 ; --- Game states (value of [game_state]) -------------------------------------
 GS_TITLE            equ 0
