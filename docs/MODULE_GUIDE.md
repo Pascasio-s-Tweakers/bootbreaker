@@ -380,8 +380,9 @@ GS_TITLE --ENTER--> GS_PLAYING --bricks_left = 0--> GS_WON  --key--> GS_TITLE
     +------ESC----------+--ESC--> GS_QUIT (halt)
 ```
 
-**Frame order** (`game_frame`): wait tick → poll key → erase paddle and ball →
-move → collide → draw paddle, ball, HUD. Erasing only what moved avoids
+**Frame order** (`game_frame`): wait tick → erase paddle and ball → poll keys →
+move → collide → draw paddle, ball, HUD. Erase before `paddle_update`, or the
+erase hits the paddle's new spot and leaves the old one on screen. Erasing only what moved avoids
 clearing the whole screen every frame, which flickers.
 
 **Done when**: a full game can be won and lost, score and lives update on
