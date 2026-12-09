@@ -24,3 +24,10 @@ ball_dy         dw 0                    ; signed, negative = up
 ; One byte per brick, row-major: index = row * BRICK_COLS + col.
 ; 0 = broken, otherwise the colour to draw it with.
 brick_map       times BRICK_COUNT db 0
+
+%ifdef DEBUG
+dbg_auto        db 0                    ; 1 = autopilot moves the paddle
+dbg_aim         db 0                    ; autopilot: where the ball lands on the paddle
+dbg_wide        db 0                    ; 1 = full-width paddle
+dbg_speed       db DBG_SPEED_NORMAL     ; speed level, see game.inc
+%endif

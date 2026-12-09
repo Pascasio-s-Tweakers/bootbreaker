@@ -7,6 +7,8 @@
 #   make check        verify Stage 1 is 512 bytes and ends in 55 AA
 #   make test T=name  build and boot tests/test_name.asm in place of Stage 2
 #   make clean        delete build/
+#   DEBUG=1           add to any target: debug build with cheat keys, in
+#                     build/debug/ (see MODULE_GUIDE section 8.5)
 # Needs: nasm, GNU make, dd, od (Git Bash, MSYS2, WSL, Linux and macOS have them)
 # =============================================================================
 
@@ -15,8 +17,13 @@ QEMU      ?= qemu-system-i386
 BOCHS     ?= bochs
 NASMFLAGS := -f bin -i src/ -w+all
 
+ifdef DEBUG
+NASMFLAGS += -dDEBUG
+BUILD     := build/debug
+else
 BUILD     := build
-IMG       := $(BUILD)/bootbreaker.img
+endif
+IMG      := $(BUILD)/bootbreaker.img
 STAGE1    := $(BUILD)/stage1.bin
 STAGE2    := $(BUILD)/stage2.bin
 

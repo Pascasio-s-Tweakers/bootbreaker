@@ -59,4 +59,23 @@ GS_WON              equ 2
 GS_LOST             equ 3
 GS_QUIT             equ 4
 
+; --- Debug build only (make DEBUG=1 assembles with -dDEBUG) ------------------
+; Cheat keys handled by dbg_key in game/game.asm. Scan codes, like keys.inc.
+%ifdef DEBUG
+DBG_KEY_WIN         equ 0x11            ; W: break every brick
+DBG_KEY_LOSE        equ 0x26            ; L: lose the last life
+DBG_KEY_LIFE        equ 0x25            ; K: lose one life
+DBG_KEY_AUTO        equ 0x14            ; T: autopilot on/off
+DBG_KEY_WIDE        equ 0x21            ; F: full-width paddle on/off
+DBG_WIDE_COLOR      equ COLOR_LIGHT_RED ; the full-width bar behind the paddle
+DBG_KEY_SLOWER      equ 0x0C            ; -: game speed down
+DBG_KEY_FASTER      equ 0x0D            ; = (the + key): game speed up
+; Speed levels index dbg_tick_count / dbg_step_count in game.asm:
+; 0 = x1/4, 1 = x1/2, 2 = x1, 3 = x2, 4 = x4, 5 = x8.
+DBG_SPEED_NORMAL    equ 2
+DBG_SPEED_MAX       equ 5
+DBG_SPEED_LABEL     equ 5               ; bytes per label, "x1/4" + 0
+DBG_SPEED_COL       equ 15              ; HUD text column of "SPEED x.."
+%endif
+
 %endif
