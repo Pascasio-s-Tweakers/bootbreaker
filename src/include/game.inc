@@ -25,6 +25,10 @@ BALL_SIZE           equ 4               ; square ball, BALL_SIZE x BALL_SIZE
 BALL_START_DX       equ 2               ; signed pixels per frame
 BALL_START_DY       equ -2
 BALL_COLOR          equ COLOR_YELLOW
+; Paddle steering: dx after a paddle hit, by where the ball lands on it.
+; Outer quarters send it off at BALL_DX_FAST, inner quarters at BALL_DX_SLOW.
+BALL_DX_SLOW        equ 1
+BALL_DX_FAST        equ 2
 
 ; --- Bricks ------------------------------------------------------------------
 BRICK_ROWS          equ 5
@@ -40,6 +44,7 @@ BRICK_LEFT          equ (SCREEN_W - (BRICK_COLS * (BRICK_W + BRICK_GAP) - BRICK_
 START_LIVES         equ 3
 POINTS_PER_BRICK    equ 10
 BG_COLOR            equ COLOR_BLACK
+LIFE_PAUSE_TICKS    equ 18              ; ~1 s pause after losing a life
 
 ; --- Game states (value of [game_state]) -------------------------------------
 GS_TITLE            equ 0
