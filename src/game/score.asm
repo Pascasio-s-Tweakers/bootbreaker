@@ -3,7 +3,7 @@
 ; -----------------------------------------------------------------------------
 ; Owner: JP (Game logic)    Reviewer: Eusef
 ; State: [score], [lives] in game/state.asm. Drawn with lib/print.asm in
-; text row 0 (above HUD_HEIGHT), e.g. "SCORE 00120      LIVES 3".
+; text row 0 (above HUD_HEIGHT), e.g. "SCORE 120               LIVES 3".
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
@@ -13,7 +13,8 @@
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 score_reset:
-    ; TODO(JP)
+    mov word [score], 0
+    mov byte [lives], START_LIVES
     ret
 
 ; -----------------------------------------------------------------------------
@@ -23,7 +24,7 @@ score_reset:
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 score_add:
-    ; TODO(JP)
+    add [score], ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -33,8 +34,12 @@ score_add:
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 score_lose_life:
-    ; TODO(JP)
+    dec byte [lives]
+    jz .over
     clc
+    ret
+.over:
+    stc
     ret
 
 ; -----------------------------------------------------------------------------
@@ -42,8 +47,35 @@ score_lose_life:
 ; In:       none
 ; Out:      none
 ; Clobbers: none
-; Notes:    print_set_cursor to row 0, then print_str / print_u16.
+; Notes:    The score only grows during a game and the screen is cleared
+;           between games, so old digits never need blanking. Lives is one
+;           digit while START_LIVES <= 9.
 ; -----------------------------------------------------------------------------
 score_draw:
-    ; TODO(JP)
+    push ax
+    push bx
+    push dx
+    push si
+    mov bl, HUD_COLOR
+    xor dx, dx                          ; row 0, column 0
+    call print_set_cursor
+    mov si, msg_hud_score
+    call print_str
+    mov ax, [score]
+    call print_u16
+    mov dl, HUD_LIVES_COL               ; DH is still row 0
+    call print_set_cursor
+    mov si, msg_hud_lives
+    call print_str
+    xor ah, ah
+    mov al, [lives]
+    call print_u16
+    pop si
+    pop dx
+    pop bx
+    pop ax
     ret
+
+; --- Data --------------------------------------------------------------------
+msg_hud_score   db "SCORE ", 0
+msg_hud_lives   db "LIVES ", 0

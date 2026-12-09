@@ -12,6 +12,8 @@
 
 ; --- HUD (score and lives, drawn with BIOS text in row 0) --------------------
 HUD_HEIGHT          equ 10              ; playfield starts below this line
+HUD_COLOR           equ COLOR_WHITE
+HUD_LIVES_COL       equ 30              ; text column of "LIVES n"
 
 ; --- Paddle ------------------------------------------------------------------
 PADDLE_W            equ 40
