@@ -135,8 +135,9 @@ game_reset:
 ; Clobbers: none
 ; Notes:    Erasing comes before paddle_update: erasing after it would wipe
 ;           the paddle at its new spot and leave the old one on screen.
-;           Paces on tmr_wait_tick (18.2 Hz); switch to gfx_wait_vsync once
-;           graphics lands if the ball looks choppy.
+;           Paces on tmr_wait_tick (18.2 Hz). gfx_wait_vsync (~70 Hz) would
+;           be smoother but about 4x faster, so the speeds in game.inc would
+;           need retuning first.
 ; -----------------------------------------------------------------------------
 game_frame:
     push ax
