@@ -380,8 +380,9 @@ GS_TITLE --ENTER--> GS_PLAYING --bricks_left = 0--> GS_WON  --key--> GS_TITLE
     +------ESC----------+--ESC--> GS_QUIT (halt)
 ```
 
-**Frame order** (`game_frame`): wait tick → poll key → erase paddle and ball →
-move → collide → draw paddle, ball, HUD. Erasing only what moved avoids
+**Frame order** (`game_frame`): wait tick → erase paddle and ball → poll keys →
+move → collide → draw paddle, ball, HUD. Erase before `paddle_update`, or the
+erase hits the paddle's new spot and leaves the old one on screen. Erasing only what moved avoids
 clearing the whole screen every frame, which flickers.
 
 **Done when**: a full game can be won and lost, score and lives update on
@@ -396,6 +397,22 @@ screen, ESC quits, and a new game starts cleanly after win or lose.
   whole row.
 - Clamp the ball against walls after moving, not only flip the sign, or it can
   stick inside a wall.
+
+**Debug build**: `make run DEBUG=1` builds into `build/debug/` with cheat keys,
+listed in red on the title screen. A plain `make` leaves them out, and its
+image is byte-for-byte the same as a build without them.
+
+| Key | Effect | Use it to test |
+|-----|--------|----------------|
+| `W` | break every brick (scores them) | win screen, final score |
+| `L` | lose the last life | game over screen |
+| `K` | lose one life | life loss, paddle and ball reset |
+| `T` | autopilot on/off: the paddle follows the ball | full games by real play, long crash-free runs |
+| `F` | full-width paddle on/off (red bar): the ball bounces anywhere along the bottom | hands-free play; `K` and `L` still work |
+| `-` / `=` | game speed down / up: x1/4, x1/2, x1, x2, x4, x8 (shown in the HUD) | slow: watch a bounce frame by frame; fast: finish a game quickly. Each fast step runs the full collision check, so the ball cannot skip through bricks |
+
+`W`, `L` and `K` go through the normal brick, floor and win checks, so they
+exercise that code instead of skipping it.
 
 ### 8.6 Documentation and testing — Eusef (reviewer Yuan)
 
