@@ -32,12 +32,7 @@
 stage2_entry:
     STAGE2_ENV_SETUP                    ; see include/stage2_env.inc
     mov [boot_drive2], dl ;save DL into [boot_drive2]
-    mov bl, 0Fh ;set color to white
-    ;week 1: SI = msg_hello, call print_str  (milestone: "Hello")
-    mov si, msg_hello
-    call print_str
-
-    ; TODO(JP)   week 3: call game_main instead of the hello message
+    call game_main                      ; does not return
 
 .hang:
     cli
@@ -60,7 +55,6 @@ stage2_entry:
 
 ; --- Data --------------------------------------------------------------------
 boot_drive2     db 0
-msg_hello       db "Hello from Stage 2!", 13, 10, 0
 
 %include "game/state.asm"
 

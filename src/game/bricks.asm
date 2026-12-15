@@ -13,9 +13,27 @@
 ; In:       none
 ; Out:      every brick alive, [bricks_left] = BRICK_COUNT
 ; Clobbers: none
+; Notes:    Colours come from brick_row_colors, top row first.
 ; -----------------------------------------------------------------------------
 bricks_init:
-    ; TODO(JP)
+    push ax
+    push bx
+    push cx
+    push di
+    mov di, brick_map                   ; ES:DI = brick_map (ES = 0)
+    xor bx, bx                          ; BX = row
+.row:
+    mov al, [brick_row_colors + bx]
+    mov cx, BRICK_COLS
+    rep stosb
+    inc bx
+    cmp bx, BRICK_ROWS
+    jb .row
+    mov word [bricks_left], BRICK_COUNT
+    pop di
+    pop cx
+    pop bx
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -25,7 +43,22 @@ bricks_init:
 ; Clobbers: none (besides the outputs)
 ; -----------------------------------------------------------------------------
 bricks_rect:
-    ; TODO(JP)
+    push ax
+    mov ax, bx
+    mov cl, BRICK_COLS
+    div cl                              ; AL = row, AH = col
+    mov dl, ah                          ; keep col
+    mov cl, BRICK_H + BRICK_GAP
+    mul cl                              ; AX = row * (BRICK_H + BRICK_GAP)
+    add ax, BRICK_TOP
+    xchg ax, dx                         ; DX = y, AL = col
+    mov cl, BRICK_W + BRICK_GAP
+    mul cl                              ; AX = col * (BRICK_W + BRICK_GAP)
+    add ax, BRICK_LEFT
+    mov cx, ax                          ; CX = x
+    mov si, BRICK_W
+    mov di, BRICK_H
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -35,7 +68,29 @@ bricks_rect:
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 bricks_draw_all:
-    ; TODO(JP): for each index, if brick_map[i] != 0, bricks_rect + gfx_fill_rect
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    xor bx, bx
+.loop:
+    mov al, [brick_map + bx]            ; colour, 0 = broken
+    test al, al
+    jz .next
+    call bricks_rect
+    call gfx_fill_rect
+.next:
+    inc bx
+    cmp bx, BRICK_COUNT
+    jb .loop
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
     ret
 
 ; -----------------------------------------------------------------------------
@@ -46,5 +101,29 @@ bricks_draw_all:
 ; Clobbers: none
 ; -----------------------------------------------------------------------------
 bricks_break:
-    ; TODO(JP)
+    push ax
+    push cx
+    push dx
+    push si
+    push di
+    mov byte [brick_map + bx], 0
+    call bricks_rect
+    mov al, BG_COLOR
+    call gfx_fill_rect
+    dec word [bricks_left]
+    mov ax, POINTS_PER_BRICK
+    call score_add
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop ax
     ret
+
+; --- Data --------------------------------------------------------------------
+brick_row_colors:
+    db COLOR_LIGHT_RED, COLOR_LIGHT_MAGENTA, COLOR_YELLOW
+    db COLOR_LIGHT_GREEN, COLOR_LIGHT_CYAN
+%if ($ - brick_row_colors) != BRICK_ROWS
+    %error "brick_row_colors needs exactly BRICK_ROWS entries"
+%endif
